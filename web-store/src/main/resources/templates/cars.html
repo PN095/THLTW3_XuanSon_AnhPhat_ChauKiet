@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bộ sưu tập xe | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="section"><div class="container">
+    <span class="eyebrow dark">The collection</span><h1 style="font:500 42px Georgia,serif">Bộ sưu tập xe Đức</h1>
+    <form class="toolbar" method="get" th:action="@{/cars}">
+        <input type="search" name="q" placeholder="Tìm theo tên hoặc mã xe" th:value="${q}">
+        <select name="category"><option value="">Tất cả thương hiệu</option>
+            <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"
+                    th:selected="${selectedCategory != null and selectedCategory == category.id}"></option>
+        </select><button class="button" type="submit">Tìm xe</button>
+    </form>
+    <div class="grid" th:if="${!#lists.isEmpty(cars)}">
+        <article class="car-card" th:each="car : ${cars}">
+            <a th:href="@{/cars/{id}(id=${car.id})}"><div class="car-art">🚘</div>
+                <div class="car-body"><div class="car-meta"><span th:text="${car.categoryName}"></span> · <span th:text="${car.sku}"></span></div>
+                    <h3 th:text="${car.name}"></h3><p class="muted" th:text="${car.description}"></p>
+                    <div class="price"><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</div>
+                    <small class="muted">Còn <span th:text="${car.stock}"></span> xe</small></div></a>
+        </article>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(cars)}"><h2>Chưa tìm thấy mẫu xe phù hợp</h2><a class="button" th:href="@{/cars}">Xem toàn bộ xe</a></div>
+</div></main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

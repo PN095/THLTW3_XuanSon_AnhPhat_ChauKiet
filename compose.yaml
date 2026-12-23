@@ -1,0 +1,214 @@
+name: car-dealership-microservices
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/car_db/00-create-database.sql:/docker-entrypoint-initdb.d/00-create-database.sql:ro
+      - ./database/car_db/products/schema.sql:/docker-entrypoint-initdb.d/10-products-schema.sql:ro
+      - ./database/car_db/products/data.sql:/docker-entrypoint-initdb.d/11-products-data.sql:ro
+      - ./database/car_db/user/schema.sql:/docker-entrypoint-initdb.d/20-user-schema.sql:ro
+      - ./database/car_db/user/data.sql:/docker-entrypoint-initdb.d/21-user-data.sql:ro
+      - ./database/car_db/order/schema.sql:/docker-entrypoint-initdb.d/30-order-schema.sql:ro
+      - ./database/car_db/order/data.sql:/docker-entrypoint-initdb.d/31-order-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  database-init:
+    image: mysql:8.4
+    restart: "no"
+    environment:
+      MYSQL_PWD: root
+    volumes:
+      - ./database/car_db/00-create-database.sql:/scripts/00-create-database.sql:ro
+      - ./database/car_db/products/schema.sql:/scripts/products-schema.sql:ro
+      - ./database/car_db/user/schema.sql:/scripts/users-schema.sql:ro
+      - ./database/car_db/order/schema.sql:/scripts/orders-schema.sql:ro
+      - ./database/car_db/migrate-from-shared-db.sql:/scripts/migrate-from-shared-db.sql:ro
+    command:
+      - sh
+      - -c
+      - >-
+        mysql -h mysql -uroot < /scripts/00-create-database.sql &&
+        mysql -h mysql -uroot < /scripts/products-schema.sql &&
+        mysql -h mysql -uroot < /scripts/users-schema.sql &&
+        mysql -h mysql -uroot < /scripts/orders-schema.sql &&
+        mysql -h mysql -uroot < /scripts/migrate-from-shared-db.sql
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  eureka-server:
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+    environment:
+      SERVER_PORT: "8761"
+      EUREKA_INSTANCE_HOSTNAME: eureka-server
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8761/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8080"
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+    ports:
+      - "${GATEWAY_HOST_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+
+  product-service:
+    build:
+      context: .
+      dockerfile: product-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8081"
+      DB_URL: "jdbc:mysql://mysql:3306/products_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: product_app
+      DB_PASSWORD: product_pass
+      SPRING_SQL_INIT_MODE: never
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: product-service
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      database-init:
+        condition: service_completed_successfully
+      eureka-server:
+        condition: service_healthy
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8083"
+      DB_URL: "jdbc:mysql://mysql:3306/users_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: user_app
+      DB_PASSWORD: user_pass
+      SPRING_SQL_INIT_MODE: never
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: user-service
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      database-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8082"
+      DB_URL: "jdbc:mysql://mysql:3306/orders_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: order_app
+      DB_PASSWORD: order_pass
+      SPRING_SQL_INIT_MODE: never
+      PRODUCT_SERVICE_URL: http://PRODUCT-SERVICE
+      USER_SERVICE_URL: http://USER-SERVICE
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: order-service
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      database-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  rabbitmq-data:

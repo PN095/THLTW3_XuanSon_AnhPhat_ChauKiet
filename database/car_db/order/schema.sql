@@ -1,4 +1,4 @@
-USE car_db;
+USE orders_db;
 
 CREATE TABLE IF NOT EXISTS orders (
     id BIGINT NOT NULL AUTO_INCREMENT,

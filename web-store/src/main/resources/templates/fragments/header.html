@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="header" th:fragment="header">
+    <div class="announcement">AutoDeutsch · Xe sang Đức tuyển chọn · Tư vấn tận tâm</div>
+    <div class="container nav">
+        <a class="brand" th:href="@{/}">AUTO<span>DEUTSCH</span></a>
+        <nav class="navlinks">
+            <a th:href="@{/}">Trang chủ</a>
+            <a th:href="@{/cars}">Xe Đức</a>
+            <a th:href="@{/cart}">Giỏ hàng</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/account/orders}">Đơn hàng</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Quản trị</a>
+        </nav>
+        <div class="nav-actions">
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Đăng nhập</a>
+            <a sec:authorize="!isAuthenticated()" class="button small" th:href="@{/register}">Tạo tài khoản</a>
+            <span sec:authorize="isAuthenticated()" sec:authentication="name" class="muted"></span>
+            <form sec:authorize="isAuthenticated()" class="nav-form" th:action="@{/logout}" method="post">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>

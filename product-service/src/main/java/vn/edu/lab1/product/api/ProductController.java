@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,6 +56,20 @@ public class ProductController {
         return ProductResponse.from(products.save(product));
     }
 
+    @PatchMapping("/products/{id}/price")
+    public ProductResponse changeProductPrice(@PathVariable Long id,
+                                              @Valid @RequestBody ChangePriceRequest request) {
+        Product product = products.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy sản phẩm " + id));
+        Category category = categories.findById(product.getCategory().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy danh mục của sản phẩm " + id));
+        product.changePrice(request.price());
+        products.save(product);
+        return ProductResponse.from(product, category.getName());
+    }
+
     @GetMapping("/categories")
     public List<CategoryResponse> getCategories() {
         return categories.findAll().stream()
@@ -65,9 +80,13 @@ public class ProductController {
     public record ProductResponse(Long id, String sku, String name, String description,
                                   BigDecimal price, Integer stock, Long categoryId, String categoryName) {
         static ProductResponse from(Product product) {
+            return from(product, product.getCategory().getName());
+        }
+
+        static ProductResponse from(Product product, String categoryName) {
             return new ProductResponse(product.getId(), product.getSku(), product.getName(),
                     product.getDescription(), product.getPrice(), product.getStock(),
-                    product.getCategory().getId(), product.getCategory().getName());
+                    product.getCategory().getId(), categoryName);
         }
     }
 
@@ -81,5 +100,8 @@ public class ProductController {
             @NotNull @DecimalMin("0.01") BigDecimal price,
             @NotNull @Min(0) Integer stock,
             @NotNull Long categoryId) {
+    }
+
+    public record ChangePriceRequest(@NotNull @DecimalMin("0.01") BigDecimal price) {
     }
 }

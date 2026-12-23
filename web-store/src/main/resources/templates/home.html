@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoDeutsch | Xe sang Đức tuyển chọn</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main>
+    <section class="hero"><div class="container hero-inner">
+        <span class="eyebrow">German engineering · Curated for you</span>
+        <h1>Đẳng cấp Đức.<br>Chất riêng của bạn.</h1>
+        <p>Khám phá những mẫu xe Đức tuyển chọn, minh bạch thông tin và đồng hành tận tâm trong từng hành trình.</p>
+        <a class="button gold" th:href="@{/cars}">Khám phá bộ sưu tập</a>
+        <span class="hero-art" aria-hidden="true">🚘</span>
+    </div></section>
+    <section class="section"><div class="container">
+        <div class="section-heading"><div><span class="eyebrow dark">The collection</span><h2>Xe được yêu thích</h2></div>
+            <a class="text-link" th:href="@{/cars}">Xem tất cả xe →</a></div>
+        <div class="grid">
+            <article class="car-card" th:each="car : ${featuredCars}">
+                <a th:href="@{/cars/{id}(id=${car.id})}"><div class="car-art">🚘</div>
+                    <div class="car-body"><div class="car-meta" th:text="${car.categoryName}">BMW</div>
+                        <h3 th:text="${car.name}">BMW</h3>
+                        <div class="price"><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</div>
+                    </div></a>
+            </article>
+        </div>
+    </div></section>
+    <section class="section alt"><div class="container section-heading">
+        <div><span class="eyebrow dark">AutoDeutsch experience</span><h2>Mua xe an tâm, sở hữu xứng tầm</h2>
+            <p class="muted">Tư vấn minh bạch · Hồ sơ xe rõ ràng · Hỗ trợ xuyên suốt</p></div>
+        <div class="panel"><strong th:text="${carCount}">0</strong> mẫu xe đang có tại showroom</div>
+    </div></section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

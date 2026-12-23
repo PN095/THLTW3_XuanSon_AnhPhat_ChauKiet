@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tạo tài khoản | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container"><section class="form-card">
+    <span class="eyebrow dark">Join AutoDeutsch</span><h1>Tạo tài khoản</h1>
+    <div class="alert" th:if="${error}" th:text="${error}"></div>
+    <form method="post" th:action="@{/register}" th:object="${form}">
+        <div class="field"><label>Họ và tên</label><input th:field="*{fullName}" required maxlength="120">
+            <small class="help" th:errors="*{fullName}"></small></div>
+        <div class="field"><label>Email</label><input th:field="*{email}" type="email" required maxlength="190">
+            <small class="help" th:errors="*{email}"></small></div>
+        <div class="field"><label>Số điện thoại</label><input th:field="*{phone}" type="tel" maxlength="40"></div>
+        <div class="field"><label>Mật khẩu</label><input th:field="*{password}" type="password" minlength="8" maxlength="72" required>
+            <small class="help">Tối thiểu 8 ký tự.</small><small class="help" th:errors="*{password}"></small></div>
+        <button class="button gold" type="submit" style="width:100%">Tạo tài khoản</button>
+    </form>
+    <p class="help" style="margin-top:18px">Đã có tài khoản? <a class="text-link" th:href="@{/login}">Đăng nhập</a></p>
+</section></main>
+<div th:replace="~{fragments/footer :: footer}"></div></body></html>

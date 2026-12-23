@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${car.name} + ' | AutoDeutsch'">Chi tiết xe</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="section"><div class="container">
+    <p><a class="text-link" th:href="@{/cars}">← Trở lại bộ sưu tập</a></p>
+    <div class="detail-layout"><div class="detail-art">🚘</div>
+        <div class="detail-info"><span class="eyebrow dark" th:text="${car.categoryName}">BMW</span>
+            <h1 th:text="${car.name}">Tên xe</h1><p class="muted" th:text="${car.description}"></p>
+            <div class="price" style="font-size:28px"><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</div>
+            <div class="feature-row"><span class="pill">Mã xe: <b th:text="${car.sku}"></b></span>
+                <span class="pill">Sẵn có: <b th:text="${car.stock}"></b></span></div>
+            <form method="post" th:action="@{/cart/add/{id}(id=${car.id})}">
+                <div class="field"><label for="quantity">Số lượng</label>
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" th:max="${car.stock}" required></div>
+                <button class="button gold" type="submit" th:disabled="${car.stock == 0}">Thêm vào giỏ hàng</button>
+                <a class="button outline" th:href="@{/cart}">Xem giỏ hàng</a>
+            </form>
+        </div>
+    </div>
+</div></main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

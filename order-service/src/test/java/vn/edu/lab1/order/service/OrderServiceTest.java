@@ -12,11 +12,14 @@ import vn.edu.lab1.order.client.ProductClient;
 import vn.edu.lab1.order.client.ProductNotFoundException;
 import vn.edu.lab1.order.client.UserClient;
 import vn.edu.lab1.order.client.UserNotFoundException;
-import vn.edu.shared.events.OrderCreatedMessage;
+import vn.edu.lab1.order.domain.OrderEntity;
+import vn.edu.lab1.order.domain.OrderItemEntity;
 import vn.edu.lab1.order.repository.OrderRepository;
+import vn.edu.shared.events.OrderCreatedMessage;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -91,5 +95,21 @@ class OrderServiceTest {
         verify(products, never()).getProduct(any());
         verify(orders, never()).save(any());
         verify(events, never()).publishEvent(any(OrderCreatedMessage.class));
+    }
+
+    @Test
+    void retrievesOrderHistoryFromStoredSnapshotsWithoutCallingOtherServices() {
+        var storedOrder = new OrderEntity(5L, "Nguyen An", "an@example.com", "0900000001");
+        storedOrder.addItem(new OrderItemEntity(
+                7L, "BMW-TEST", "BMW 320i Test", new BigDecimal("1500000000"), 2));
+        when(orders.findById(42L)).thenReturn(Optional.of(storedOrder));
+
+        var response = orderService.get(42L);
+
+        assertEquals("Nguyen An", response.customerName());
+        assertEquals("BMW 320i Test", response.items().get(0).productName());
+        assertEquals(new BigDecimal("1500000000"), response.items().get(0).unitPrice());
+        assertEquals(new BigDecimal("3000000000"), response.total());
+        verifyNoInteractions(products, users);
     }
 }

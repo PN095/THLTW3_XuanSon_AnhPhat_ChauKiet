@@ -1,4 +1,4 @@
-USE car_db;
+USE products_db;
 
 CREATE TABLE IF NOT EXISTS categories (
     id BIGINT NOT NULL AUTO_INCREMENT,

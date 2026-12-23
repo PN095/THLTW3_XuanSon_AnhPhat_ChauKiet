@@ -1,4 +1,4 @@
-USE car_db;
+USE users_db;
 SET NAMES utf8mb4;
 
 INSERT INTO users (id, full_name, email, phone) VALUES

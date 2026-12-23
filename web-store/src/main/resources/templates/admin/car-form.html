@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lưu thông tin xe | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><span class="eyebrow dark">Inventory editor</span><h1 style="font:500 38px Georgia,serif">Thông tin xe</h1>
+    <div class="alert" th:if="${error}" th:text="${error}"></div>
+    <form class="panel" method="post" th:action="@{/admin/cars/save}" th:object="${form}">
+        <input type="hidden" th:field="*{id}">
+        <div class="field"><label>Mã SKU</label><input th:field="*{sku}" required maxlength="80"><small class="help" th:errors="*{sku}"></small></div>
+        <div class="field"><label>Tên xe</label><input th:field="*{name}" required maxlength="180"><small class="help" th:errors="*{name}"></small></div>
+        <div class="field"><label>Mô tả</label><textarea th:field="*{description}" maxlength="255"></textarea></div>
+        <div class="field"><label>Giá (VND)</label><input th:field="*{price}" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Số lượng tồn</label><input th:field="*{stock}" type="number" min="0" required></div>
+        <div class="field"><label>Thương hiệu</label><select th:field="*{categoryId}" required>
+            <option value="">Chọn thương hiệu</option><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
+        </select></div>
+        <button class="button gold" type="submit">Lưu xe</button> <a class="button outline" th:href="@{/admin/cars}">Hủy</a>
+    </form>
+</section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container"><section class="form-card">
+    <span class="eyebrow dark">Welcome back</span><h1>Đăng nhập</h1><p class="muted">Tiếp tục hành trình cùng AutoDeutsch.</p>
+    <div class="alert" th:if="${param.error}">Email hoặc mật khẩu chưa chính xác, hoặc tài khoản đã bị khóa.</div>
+    <div class="alert success" th:if="${param.registered}">Tạo tài khoản thành công. Bạn có thể đăng nhập.</div>
+    <form method="post" th:action="@{/login}">
+        <div class="field"><label for="username">Email</label><input id="username" name="username" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Mật khẩu</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="button gold" type="submit" style="width:100%">Đăng nhập</button>
+    </form>
+    <p class="help" style="margin-top:20px">Chưa có tài khoản? <a class="text-link" th:href="@{/register}">Đăng ký tại đây</a></p>
+</section></main>
+<div th:replace="~{fragments/footer :: footer}"></div></body></html>

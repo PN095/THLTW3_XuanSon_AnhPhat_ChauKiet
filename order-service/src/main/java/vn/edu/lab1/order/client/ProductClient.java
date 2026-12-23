@@ -1,27 +1,28 @@
 package vn.edu.lab1.order.client;
 
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 
 @Component
 public class ProductClient {
-    private final RestClient restClient;
+    private final RestTemplate restTemplate;
+    private final String productServiceUrl;
 
-    public ProductClient(@Qualifier("productRestClient") RestClient productRestClient) {
-        this.restClient = productRestClient;
+    public ProductClient(RestTemplate restTemplate,
+                         @Value("${product.service.url:http://PRODUCT-SERVICE}") String productServiceUrl) {
+        this.restTemplate = restTemplate;
+        this.productServiceUrl = productServiceUrl;
     }
 
     public ProductDetails getProduct(Long productId) {
         try {
-            ProductDetails product = restClient.get()
-                    .uri("/api/products/{id}", productId)
-                    .retrieve()
-                    .body(ProductDetails.class);
+            ProductDetails product = restTemplate.getForObject(
+                    productServiceUrl + "/api/products/{id}", ProductDetails.class, productId);
             if (product == null) {
                 throw new ProductServiceUnavailableException("Product Service trả về dữ liệu rỗng");
             }

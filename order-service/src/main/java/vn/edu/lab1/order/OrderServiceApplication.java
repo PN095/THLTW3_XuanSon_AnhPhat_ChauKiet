@@ -5,7 +5,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.web.client.RestClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.web.client.RestTemplate;
 import vn.edu.lab1.order.domain.OrderEntity;
 import vn.edu.lab1.order.domain.OrderItemEntity;
 import vn.edu.lab1.order.repository.OrderRepository;
@@ -20,18 +21,10 @@ public class OrderServiceApplication {
         SpringApplication.run(OrderServiceApplication.class, args);
     }
 
-    @Bean("productRestClient")
-    RestClient productRestClient(RestClient.Builder builder,
-                                 @org.springframework.beans.factory.annotation.Value(
-                                         "${product.service.url:http://localhost:8081}") String productServiceUrl) {
-        return builder.baseUrl(productServiceUrl).build();
-    }
-
-    @Bean("userRestClient")
-    RestClient userRestClient(RestClient.Builder builder,
-                              @org.springframework.beans.factory.annotation.Value(
-                                      "${user.service.url:http://localhost:8083}") String userServiceUrl) {
-        return builder.baseUrl(userServiceUrl).build();
+    @Bean
+    @LoadBalanced
+    RestTemplate restTemplate() {
+        return new RestTemplate();
     }
 
     @Bean

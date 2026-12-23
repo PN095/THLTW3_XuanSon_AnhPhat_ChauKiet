@@ -69,6 +69,10 @@ public class Product {
         return price;
     }
 
+    public void changePrice(BigDecimal price) {
+        this.price = price;
+    }
+
     public Integer getStock() {
         return stock;
     }

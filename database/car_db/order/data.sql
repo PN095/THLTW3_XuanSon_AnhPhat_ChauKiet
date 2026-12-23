@@ -1,4 +1,4 @@
-USE car_db;
+USE orders_db;
 SET NAMES utf8mb4;
 
 INSERT INTO orders (id, user_id, customer_name, customer_email, customer_phone, created_at, total) VALUES

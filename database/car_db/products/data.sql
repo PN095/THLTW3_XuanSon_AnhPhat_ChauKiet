@@ -1,4 +1,4 @@
-USE car_db;
+USE products_db;
 SET NAMES utf8mb4;
 
 INSERT INTO categories (id, name, description) VALUES

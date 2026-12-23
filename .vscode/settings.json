@@ -1,4 +1,22 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "explorer.compactFolders": true,
+    "explorer.excludeGitIgnore": false,
+    "files.exclude": {
+        "**/.git": true,
+        "**/.github": true,
+        "**/.vscode": true,
+        "**/target": true,
+        "**/.classpath": true,
+        "**/.project": true,
+        "**/.settings": true,
+        "**/bin": true,
+        "**/*.class": true
+    },
+    "search.exclude": {
+        "**/target": true,
+        "**/.github": true,
+        "**/.vscode": true
+    }
 }
