@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Xác nhận đơn hàng | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="section"><div class="container">
+    <span class="eyebrow dark">Almost yours</span><h1 style="font:500 40px Georgia,serif">Thông tin nhận xe</h1>
+    <div class="checkout-layout">
+        <section class="panel">
+            <div class="alert" th:if="${error}" th:text="${error}"></div>
+            <form method="post" th:action="@{/checkout}" th:object="${form}">
+                <p><strong th:text="${account.fullName}"></strong> · <span th:text="${account.email}"></span></p>
+                <div class="field"><label>Địa chỉ nhận xe</label>
+                    <textarea th:field="*{deliveryAddress}" required maxlength="500" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành"></textarea>
+                    <small class="help" th:errors="*{deliveryAddress}"></small></div>
+                <div class="field"><label>Phương thức thanh toán</label>
+                    <select th:field="*{paymentMethod}"><option value="COD">Thanh toán khi nhận xe (COD)</option></select></div>
+                <button class="button gold" type="submit">Xác nhận đặt xe</button>
+            </form>
+        </section>
+        <aside class="panel"><h2>Tóm tắt đơn hàng</h2>
+            <p th:each="item : ${items}"><span th:text="${item.quantity + ' × ' + item.car.name}"></span>
+                <strong style="float:right"><span th:text="${#numbers.formatDecimal(item.lineTotal,0,'POINT',0,'COMMA')}"></span> ₫</strong></p>
+            <hr><strong>Tổng cộng</strong><strong class="price" style="float:right">
+                <span th:text="${#numbers.formatDecimal(total,0,'POINT',0,'COMMA')}"></span> ₫</strong>
+        </aside>
+    </div>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

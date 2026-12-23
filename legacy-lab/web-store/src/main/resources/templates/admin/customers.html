@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Khách hàng | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><span class="eyebrow dark">CRM</span><h1 style="font:500 38px Georgia,serif">Khách hàng</h1>
+    <div class="alert success" th:if="${param.updated}">Đã cập nhật khách hàng.</div>
+    <div class="alert success" th:if="${param.deleted}">Đã xóa khách hàng.</div>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Thao tác</th></tr></thead>
+        <tbody><tr th:each="customer : ${customers}">
+            <td th:text="${customer.id}"></td>
+            <td colspan="3"><form class="actions" method="post" th:action="@{/admin/customers/{id}/edit(id=${customer.id})}">
+                <input name="fullName" th:value="${customer.fullName}" required style="width:160px;padding:8px">
+                <input name="email" th:value="${customer.email}" type="email" required style="width:200px;padding:8px">
+                <input name="phone" th:value="${customer.phone}" style="width:130px;padding:8px">
+                <button class="button small outline" type="submit">Lưu</button></form></td>
+            <td><form method="post" th:action="@{/admin/customers/{id}/delete(id=${customer.id})}">
+                <button class="button small danger" type="submit" onclick="return confirm('Xóa khách hàng?')">Xóa</button></form></td>
+        </tr></tbody></table></div>
+</section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

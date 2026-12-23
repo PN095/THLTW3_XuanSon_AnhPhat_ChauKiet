@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đơn hàng của tôi | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="section"><div class="container">
+    <span class="eyebrow dark">My account</span><h1 style="font:500 40px Georgia,serif">Xin chào, <span th:text="${account.fullName}"></span></h1>
+    <div class="alert success" th:if="${param.placed}">Đặt xe thành công. Mã đơn <b th:text="${param.placed}"></b>.</div>
+    <div class="section-heading"><h2>Đơn hàng của bạn</h2><a class="button outline" th:href="@{/cars}">Tiếp tục xem xe</a></div>
+    <div class="empty" th:if="${#lists.isEmpty(orders)}"><p>Bạn chưa có đơn hàng nào.</p></div>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(orders)}"><table>
+        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Xe</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+        <tbody><tr th:each="order : ${orders}" th:with="details=${metadata[order.id]}">
+            <td th:text="${order.id}"></td><td th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+            <td><span th:each="item,iter : ${order.items}"><span th:text="${item.productName}"></span><span th:if="${!iter.last}">, </span></span></td>
+            <td><span th:text="${#numbers.formatDecimal(order.total,0,'POINT',0,'COMMA')}"></span> ₫</td>
+            <td><span class="badge" th:text="${details == null ? 'Đã tiếp nhận' : details.status}"></span></td>
+        </tr></tbody>
+    </table></div>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>
