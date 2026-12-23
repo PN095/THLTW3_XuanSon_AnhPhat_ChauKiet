@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tài khoản | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><span class="eyebrow dark">Access control</span><h1 style="font:500 38px Georgia,serif">Tài khoản cửa hàng</h1>
+    <div class="alert success" th:if="${param.updated}">Đã cập nhật tài khoản.</div>
+    <div class="table-wrap"><table><thead><tr><th>Thành viên</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody><tr th:each="account : ${accounts}">
+            <td><b th:text="${account.fullName}"></b><br><small th:text="${account.email}"></small></td>
+            <td th:text="${account.role}"></td>
+            <td th:text="${#temporals.format(account.createdAt,'dd/MM/yyyy')}"></td>
+            <td><span class="badge" th:text="${account.enabled ? 'Đang hoạt động' : 'Đã khóa'}"></span></td>
+            <td><form method="post" th:action="@{/admin/accounts/{id}/toggle(id=${account.id})}">
+                <button class="button small outline" type="submit" th:text="${account.enabled ? 'Khóa' : 'Mở khóa'}"></button></form></td>
+        </tr></tbody></table></div>
+</section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

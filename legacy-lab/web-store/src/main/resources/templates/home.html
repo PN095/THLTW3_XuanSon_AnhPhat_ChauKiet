@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoDeutsch | Xe sang Đức tuyển chọn</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main>
+    <section class="hero"><div class="container hero-inner">
+        <span class="eyebrow">German engineering · Curated for you</span>
+        <h1>Biểu tượng Đức.<br>Hành trình của riêng bạn.</h1>
+        <p>Khám phá những mẫu xe Đức tuyển chọn, thông tin minh bạch và dịch vụ đồng hành tận tâm tại AutoDeutsch.</p>
+        <div class="hero-actions">
+            <a class="button gold" th:href="@{/cars}">Khám phá bộ sưu tập <span aria-hidden="true">&nbsp;↗</span></a>
+            <a class="button outline" th:href="@{/cars}" style="border-color:#ffffff75;color:#fff">Tìm chiếc xe phù hợp</a>
+        </div>
+        <div class="hero-note">
+            <span>Xe chính hãng tuyển chọn</span>
+            <span>Hồ sơ minh bạch</span>
+            <span>Tư vấn riêng cho bạn</span>
+        </div>
+    </div></section>
+    <section class="section"><div class="container">
+        <div class="section-heading"><div><span class="eyebrow dark">The collection</span><h2>Xe được yêu thích</h2></div>
+            <a class="text-link" th:href="@{/cars}">Xem toàn bộ bộ sưu tập&nbsp; ↗</a></div>
+        <div class="grid">
+            <article class="car-card" th:each="car : ${featuredCars}">
+                <a th:href="@{/cars/{id}(id=${car.id})}"><div class="car-art" th:attr="data-brand=${car.categoryName}"></div>
+                    <div class="car-body"><div class="car-meta" th:text="${car.categoryName}">BMW</div>
+                        <h3 th:text="${car.name}">BMW</h3>
+                        <div class="car-card-bottom">
+                            <div class="price"><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</div>
+                            <span class="text-link">Chi tiết&nbsp; ↗</span>
+                        </div>
+                    </div></a>
+            </article>
+        </div>
+    </div></section>
+    <section class="section alt"><div class="container experience-band">
+        <div><span class="eyebrow dark">AutoDeutsch experience</span><h2 style="font:500 clamp(29px,4vw,42px)/1.12 Georgia,serif;margin:8px 0">Mua xe an tâm.<br>Sở hữu xứng tầm.</h2>
+            <p class="muted">Tận hưởng hành trình chọn xe riêng tư, chuyên nghiệp và minh bạch.</p>
+            <a class="text-link" th:href="@{/cars}">Bắt đầu khám phá&nbsp; ↗</a></div>
+        <div class="experience-count"><strong th:text="${carCount}">0</strong><span>mẫu xe đang được tuyển chọn</span></div>
+    </div></section>
+    <section class="section compact"><div class="container">
+        <div class="section-heading"><div><span class="eyebrow dark">A higher standard</span><h2>Đặc quyền AutoDeutsch</h2></div></div>
+        <div class="trust-grid">
+            <article class="trust-item"><strong>01 · Tuyển chọn kỹ lưỡng</strong><p>Mỗi chiếc xe đều có thông tin và tình trạng được công khai rõ ràng.</p></article>
+            <article class="trust-item"><strong>02 · Tư vấn tận tâm</strong><p>Đội ngũ đồng hành để bạn chọn đúng mẫu xe và cấu hình phù hợp.</p></article>
+            <article class="trust-item"><strong>03 · Hậu mãi chu đáo</strong><p>Hỗ trợ xuyên suốt từ lúc tìm hiểu đến khi nhận xe.</p></article>
+        </div>
+    </div></section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

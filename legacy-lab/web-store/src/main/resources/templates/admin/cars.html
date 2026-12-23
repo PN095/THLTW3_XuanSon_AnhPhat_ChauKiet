@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý xe | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><div class="section-heading"><div><span class="eyebrow dark">Inventory</span><h1 style="font:500 38px Georgia,serif">Quản lý xe</h1></div>
+    <a class="button gold" th:href="@{/admin/cars/new}">Thêm xe</a></div>
+    <div class="alert success" th:if="${param.saved}">Đã lưu thông tin xe.</div>
+    <div class="alert success" th:if="${param.deleted}">Đã xóa xe.</div>
+    <div class="table-wrap"><table><thead><tr><th>Xe</th><th>SKU</th><th>Danh mục</th><th>Giá</th><th>Kho</th><th>Thao tác</th></tr></thead>
+        <tbody><tr th:each="car : ${cars}"><td th:text="${car.name}"></td><td th:text="${car.sku}"></td>
+            <td th:text="${car.categoryName}"></td><td><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</td>
+            <td th:text="${car.stock}"></td><td><div class="actions"><a class="button small outline" th:href="@{/admin/cars/{id}/edit(id=${car.id})}">Sửa</a>
+                <form method="post" th:action="@{/admin/cars/{id}/delete(id=${car.id})}">
+                    <button class="button small danger" type="submit" onclick="return confirm('Xóa mẫu xe này?')">Xóa</button></form></div></td>
+        </tr></tbody></table></div>
+</section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

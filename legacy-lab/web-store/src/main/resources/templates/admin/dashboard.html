@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản trị | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><div class="admin-heading"><div><span class="eyebrow dark">Control center</span><h1>Tổng quan showroom</h1>
+    <p class="muted">Xin chào quản trị viên. Theo dõi hoạt động AutoDeutsch tại đây.</p></div>
+    <a class="button gold" th:href="@{/admin/cars/new}">+ Thêm xe mới</a></div>
+    <div class="stats"><div class="stat"><strong th:text="${carCount}">0</strong><span>Mẫu xe</span></div>
+        <div class="stat"><strong th:text="${orderCount}">0</strong><span>Đơn hàng</span></div>
+        <div class="stat"><strong th:text="${customerCount}">0</strong><span>Khách hàng</span></div>
+        <div class="stat"><strong th:text="${accountCount}">0</strong><span>Tài khoản</span></div></div>
+    <div class="section-heading"><div><span class="eyebrow dark">Latest activity</span><h2>Đơn hàng gần đây</h2></div><a class="text-link" th:href="@{/admin/orders}">Quản lý đơn&nbsp; ↗</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Khách hàng</th><th>Ngày</th><th>Tổng</th></tr></thead>
+        <tbody><tr th:each="order : ${recentOrders}"><td th:text="${order.id}"></td>
+            <td th:text="${order.customerName}"></td><td th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy')}"></td>
+            <td><span th:text="${#numbers.formatDecimal(order.total,0,'POINT',0,'COMMA')}"></span> ₫</td></tr></tbody>
+    </table></div>
+</section></main>
+<div th:replace="~{fragments/footer :: footer}"></div></body></html>

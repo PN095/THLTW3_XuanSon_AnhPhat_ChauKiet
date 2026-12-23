@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý đơn hàng | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body><div th:replace="~{fragments/header :: header}"></div>
+<main class="container admin-shell"><div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+<section><span class="eyebrow dark">Sales</span><h1 style="font:500 38px Georgia,serif">Đơn hàng</h1>
+    <div class="alert success" th:if="${param.updated}">Đã cập nhật trạng thái.</div>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Khách hàng</th><th>Thông tin xe</th><th>Tổng</th><th>Địa chỉ / trạng thái</th></tr></thead>
+        <tbody><tr th:each="order : ${orders}" th:with="details=${metadata[order.id]}">
+            <td>#<span th:text="${order.id}"></span><br><small th:text="${#temporals.format(order.createdAt,'dd/MM/yy HH:mm')}"></small></td>
+            <td><b th:text="${order.customerName}"></b><br><small th:text="${order.customerEmail}"></small><br><small th:text="${order.customerPhone}"></small></td>
+            <td><span th:each="item : ${order.items}"><span th:text="${item.quantity + ' × ' + item.productName}"></span><br></span></td>
+            <td><b><span th:text="${#numbers.formatDecimal(order.total,0,'POINT',0,'COMMA')}"></span> ₫</b></td>
+            <td th:if="${details != null}"><small th:text="${details.deliveryAddress}"></small>
+                <form class="actions" method="post" th:action="@{/admin/orders/{id}/status(id=${order.id})}">
+                    <select name="status"><option th:each="status : ${statuses}" th:value="${status}" th:text="${status}" th:selected="${status == details.status}"></option></select>
+                    <button class="button small outline" type="submit">Cập nhật</button></form></td>
+            <td th:if="${details == null}"><span class="badge">Đơn mẫu / chưa có metadata cửa hàng</span></td>
+        </tr></tbody></table></div>
+</section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

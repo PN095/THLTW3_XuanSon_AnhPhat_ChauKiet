@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bộ sưu tập xe | AutoDeutsch</title><link rel="stylesheet" th:href="@{/css/store.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main>
+  <section class="collection-banner"><div class="container">
+    <span class="eyebrow dark">The collection</span><h1>Bộ sưu tập xe Đức</h1>
+    <p>Những biểu tượng kỹ thuật và thiết kế được chọn lựa dành riêng cho hành trình tiếp theo của bạn.</p>
+  </div></section>
+  <section class="section compact"><div class="container">
+    <form class="toolbar" method="get" th:action="@{/cars}">
+        <input type="search" name="q" placeholder="Tìm theo tên hoặc mã xe" th:value="${q}">
+        <select name="category"><option value="">Tất cả thương hiệu</option>
+            <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"
+                    th:selected="${selectedCategory != null and selectedCategory == category.id}"></option>
+        </select><button class="button" type="submit">Tìm xe</button>
+    </form>
+    <div class="section-heading"><div><span class="eyebrow dark">Available now</span><h2>Những mẫu xe nổi bật</h2></div>
+        <span class="muted" th:text="${#lists.size(cars)} + ' lựa chọn'">0 lựa chọn</span></div>
+    <div class="grid" th:if="${!#lists.isEmpty(cars)}">
+        <article class="car-card" th:each="car : ${cars}">
+            <a th:href="@{/cars/{id}(id=${car.id})}"><div class="car-art" th:attr="data-brand=${car.categoryName}"></div>
+                <div class="car-body"><div class="car-meta"><span th:text="${car.categoryName}"></span> · <span th:text="${car.sku}"></span></div>
+                    <h3 th:text="${car.name}"></h3><p th:text="${car.description}"></p>
+                    <div class="car-card-bottom"><div class="price"><span th:text="${#numbers.formatDecimal(car.price,0,'POINT',0,'COMMA')}"></span> ₫</div>
+                        <span class="stock-note">Còn <b th:text="${car.stock}"></b> xe</span></div></div></a>
+        </article>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(cars)}"><h2>Chưa tìm thấy mẫu xe phù hợp</h2><a class="button" th:href="@{/cars}">Xem toàn bộ xe</a></div>
+  </div></section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>
